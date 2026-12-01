@@ -1,0 +1,24 @@
+# Dependabot co tydzień proponuje PR z aktualizacjami przypiętych wersji.
+# Przypięcie do SHA/digestu chroni przed podmianą, a Dependabot pilnuje, żeby wersje nie zestarzały się.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14 # nie proponuj wersji młodszych niż 14 dni
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14

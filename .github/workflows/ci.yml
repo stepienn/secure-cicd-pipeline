@@ -1,0 +1,78 @@
+# CI: uruchamiane przy każdym pull requeście i każdym pushu do main.
+# Sprawdza kod, zanim cokolwiek trafi na środowiska. Nie ma dostępu do żadnych sekretów.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Token workflow tylko do odczytu repozytorium (zasada minimalnych uprawnień).
+permissions:
+  contents: read
+
+# Nowy push do tej samej gałęzi anuluje poprzednie, niedokończone uruchomienie.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build i testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Akcje przypięte do SHA commita, a nie do tagu: tag można przestawić na inny kod.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # token nie zostaje w konfiguracji gita na runnerze
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      - name: Testy
+        run: dotnet test --no-build -c Release --logger "console;verbosity=normal"
+
+  secrets:
+    name: Skan sekretów (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # cała historia: sekret usunięty w późniejszym commicie też zostanie wykryty
+          persist-credentials: false
+
+      # Obraz przypięty do digestu (niezmienny), tak samo jak akcje do SHA.
+      - name: Gitleaks
+        run: >
+          docker run --rm -v "$PWD:/repo"
+          zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --verbose
+
+  image:
+    name: Obraz Docker i skan podatności (Trivy)
+    needs: test # obraz budujemy dopiero, gdy testy przeszły
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Budowanie obrazu
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t edytor:ci .
+
+      # Pipeline zatrzymuje się na podatnościach HIGH/CRITICAL, dla których jest już poprawka.
+      - name: Trivy
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+          image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress --skip-version-check edytor:ci
