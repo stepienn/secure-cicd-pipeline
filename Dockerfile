@@ -1,5 +1,5 @@
 # Etap 1: budowanie. Obraz z pełnym SDK, potrzebny tylko do kompilacji.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Najpierw sam plik projektu i restore: ta warstwa trafia do cache,
