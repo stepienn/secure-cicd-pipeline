@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edytor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Edytor</h1>
+    <div class="badges">
+      <span id="env" class="badge">środowisko: …</span>
+      <span id="version" class="badge badge-muted">wersja: …</span>
+    </div>
+  </header>
+
+  <main class="split">
+    <!-- Lewa połowa: edytor dokumentów zapisywanych przez API -->
+    <section class="editor">
+      <div class="toolbar">
+        <select id="documents" aria-label="Wybierz dokument"></select>
+        <button id="new">Nowy</button>
+        <button id="delete" class="danger">Usuń</button>
+        <span id="status" class="status"></span>
+      </div>
+      <input id="title" class="title" placeholder="Tytuł dokumentu" maxlength="200">
+      <textarea id="content" class="content" placeholder="Zacznij pisać…"></textarea>
+    </section>
+
+    <!-- Prawa połowa: panel demo. Treść pochodzi z panel.html, zmienianego w PR na potrzeby pokazu -->
+    <section class="panel" id="panel"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Do obrazu trafia tylko to, co potrzebne do zbudowania aplikacji.
+**/bin/
+**/obj/
+**/*.db
+.git/
+.github/
+.vs/
+.vscode/
+tests/
+*.md

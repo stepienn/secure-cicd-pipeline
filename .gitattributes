@@ -1,0 +1,3 @@
+# Jednolite końce linii (LF) w repozytorium i na dysku.
+# Skrypty uruchamiane na Linuksie (serwer, runner) nie działają z końcami CRLF z Windowsa.
+* text=auto eol=lf

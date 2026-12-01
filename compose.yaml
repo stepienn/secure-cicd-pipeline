@@ -1,0 +1,17 @@
+# Uruchomienie lokalne: docker compose up --build
+# Na serwerze będą osobne pliki dla stagingu i produkcji.
+services:
+  edytor:
+    build:
+      context: .
+      args:
+        APP_VERSION: local
+    ports:
+      - "8080:8080"          # port komputera : port w kontenerze
+    environment:
+      APP_ENVIRONMENT: local # konfiguracja podawana przy uruchomieniu
+    volumes:
+      - edytor-data:/data    # baza SQLite przetrwa usunięcie kontenera
+
+volumes:
+  edytor-data:
