@@ -36,7 +36,7 @@ dotnet test
 ## Status
 
 - [x] Aplikacja, testy, Dockerfile
-- [ ] CI dla pull requestów
+- [x] CI dla pull requestów
 - [ ] Budowanie i publikacja obrazu
 - [ ] Wdrożenie na staging i production
 - [ ] Rollback
